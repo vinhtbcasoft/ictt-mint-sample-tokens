@@ -18,13 +18,15 @@ import (
 const tokenABI = `[
     {
         "type": "function",
-        "name": "mint",
+        "name": "transfer",
         "stateMutability": "nonpayable",
         "inputs": [
             {"name": "to", "type": "address"},
             {"name": "amount", "type": "uint256"}
         ],
-        "outputs": []
+        "outputs": [
+            {"name": "", "type": "bool"}
+        ]
     }
 ]`
 
@@ -35,20 +37,20 @@ func main() {
 	privateKey := os.Getenv("FUJI_PRIVATE_KEY")
 
 	tokenAddress := common.HexToAddress(
-		"YOUR_TEST_TOKEN_CONTRACT_ADDRESS",
+		"0xAf613e1F5c154F091221A95639952754DF74F25A",
 	)
 
 	recipient := common.HexToAddress(
 		"YOUR_RECIPIENT_WALLET_ADDRESS",
 	)
 
-	// Mint 1,000 tokens with 18 decimals.
+	// Transfer 1,000 tokens with 18 decimals.
 	amount := new(big.Int).Mul(
 		big.NewInt(1000),
 		new(big.Int).Exp(big.NewInt(10), big.NewInt(18), nil),
 	)
 
-	if err := MintTokens(
+	if err := TransferTokens(
 		ctx,
 		rpcURL,
 		privateKey,
@@ -60,7 +62,7 @@ func main() {
 	}
 }
 
-func MintTokens(
+func TransferTokens(
 	ctx context.Context,
 	rpcURL string,
 	privateKeyHex string,
@@ -102,9 +104,9 @@ func MintTokens(
 		tokenAddress, parsedABI, client, client, client,
 	)
 
-	tx, err := contract.Transact(auth, "mint", recipient, amount)
+	tx, err := contract.Transact(auth, "transfer", recipient, amount)
 	if err != nil {
-		return fmt.Errorf("mint transaction failed: %w", err)
+		return fmt.Errorf("transfer transaction failed: %w", err)
 	}
 
 	receipt, err := bind.WaitMined(ctx, client, tx)
@@ -113,10 +115,10 @@ func MintTokens(
 	}
 
 	if receipt.Status != 1 {
-		return fmt.Errorf("mint transaction reverted: %s", tx.Hash())
+		return fmt.Errorf("transfer transaction reverted: %s", tx.Hash())
 	}
 
-	fmt.Println("Mint transaction:", tx.Hash().Hex())
+	fmt.Println("Transfer transaction:", tx.Hash().Hex())
 	fmt.Println("Recipient:", recipient.Hex())
 
 	return nil
